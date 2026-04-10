@@ -49,7 +49,11 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
     }
     const id = `dlg-${counter.current++}`;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    setDialogs((prev) => [...prev, { ...def, id } as any]);
+    const newDlg = { ...def, id } as any;
+    // Update the ref immediately so a second open() call in the same
+    // render cycle (e.g. interceptor + page both mounting) sees it.
+    dialogsRef.current = [...dialogsRef.current, newDlg];
+    setDialogs((prev) => [...prev, newDlg]);
     setZOrder((prev) => [...prev, id]);
     return id;
   // stable — intentionally no deps; reads dialogs via ref

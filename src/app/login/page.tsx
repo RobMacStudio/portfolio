@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDialogs } from "@/contexts/DialogContext";
 import { MatrixRain } from "@/components/MatrixRain";
@@ -8,18 +8,15 @@ import { MatrixRain } from "@/components/MatrixRain";
 const SESSION_ID = "A4F29C81";
 
 export default function LoginPage() {
-  const { open, close } = useDialogs();
+  const { open } = useDialogs();
   const searchParams = useSearchParams();
   const from = searchParams.get("from") ?? "";
-  const idRef = useRef<string | null>(null);
 
   // Open the LoginDialog (rendered in DialogLayer) automatically on mount
   useEffect(() => {
-    idRef.current = open({ type: "login", data: { from } });
-    return () => {
-      if (idRef.current) close(idRef.current);
-    };
-  // open/close are stable; from is fixed once the page loads
+    open({ type: "login", data: { from } });
+    // No cleanup — LoginDialog auto-closes via its own pathname watcher
+  // open is stable; from is fixed once the page loads
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

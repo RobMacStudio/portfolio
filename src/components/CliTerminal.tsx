@@ -1,19 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSystemName } from "@/contexts/SystemNameContext";
 
 interface Line {
   kind: "output" | "input" | "error" | "system";
   text: string;
 }
 
-const WELCOME: Line[] = [
-  { kind: "system", text: "SYSTEM_OS_v2.0 // OPERATOR_CONSOLE // SECURE_CHANNEL" },
-  { kind: "system", text: '──────────────────────────────────────────────────────' },
-  { kind: "system", text: 'Type "help" for available commands.' },
-];
+function welcomeLines(sysName: string): Line[] {
+  return [
+    { kind: "system", text: `${sysName} // OPERATOR_CONSOLE // SECURE_CHANNEL` },
+    { kind: "system", text: '──────────────────────────────────────────────────────' },
+    { kind: "system", text: 'Type "help" for available commands.' },
+  ];
+}
 
-function runCommand(raw: string): { lines: Line[]; clear?: true } {
+function runCommand(raw: string, sysName: string): { lines: Line[]; clear?: true } {
   const parts = raw.trim().split(/\s+/);
   const cmd = parts[0].toLowerCase();
   const args = parts.slice(1);
@@ -54,7 +57,7 @@ function runCommand(raw: string): { lines: Line[]; clear?: true } {
     case "status":
       return {
         lines: out(
-          "SYSTEM_OS_v2.0 STATUS REPORT:",
+          `${sysName} STATUS REPORT:`,
           "  KERNEL      [STABLE   ]  ●",
           "  NEURAL_LINK [ONLINE   ]  ●",
           "  AUTH_DAEMON [ACTIVE   ]  ●",
@@ -156,10 +159,20 @@ function runCommand(raw: string): { lines: Line[]; clear?: true } {
 }
 
 export function CliTerminal() {
-  const [lines, setLines] = useState<Line[]>(WELCOME);
+  const { name: sysName, glitching: sysGlitch } = useSystemName();
+  const [lines, setLines] = useState<Line[]>(() => welcomeLines(sysName));
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Re-roll welcome line when system name changes
+  useEffect(() => {
+    setLines((prev) => [
+      ...welcomeLines(sysName),
+      ...prev.slice(3),
+    ]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sysName]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -169,9 +182,9 @@ export function CliTerminal() {
     e.preventDefault();
     if (!input.trim() && input !== "") return;
     const inputLine: Line = { kind: "input", text: input };
-    const { lines: result, clear } = runCommand(input);
+    const { lines: result, clear } = runCommand(input, sysName);
     if (clear) {
-      setLines([...WELCOME]);
+      setLines(welcomeLines(sysName));
     } else {
       setLines((prev) => [...prev, inputLine, ...result]);
     }
@@ -188,8 +201,8 @@ export function CliTerminal() {
       <div className="bg-[#1b1b1d] px-4 py-2 border-b border-[#00F3FF]/10 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#00F3FF] shadow-[0_0_5px_#00F3FF] animate-pulse" />
-          <span className="font-mono text-[10px] tracking-[0.2em] text-[#00F3FF] uppercase">
-            CLI_TERMINAL // operator@SYSTEM_OS
+          <span className={`font-mono text-[10px] tracking-[0.2em] text-[#00F3FF] uppercase${sysGlitch ? " text-glitch-anim" : ""}`}>
+            CLI_TERMINAL // operator@{sysName}
           </span>
         </div>
         <span className="font-mono text-[9px] text-[#b9cacb]/30">PID:1337</span>
@@ -228,7 +241,7 @@ export function CliTerminal() {
         className="border-t border-[#00F3FF]/10 px-4 py-2.5 flex items-center gap-2 shrink-0 bg-[#0e0e10]"
       >
         <span className="font-mono text-[10px] text-[#00F3FF] select-none shrink-0">
-          operator@SYSTEM_OS:~$
+          operator@{sysName}:~$
         </span>
         <input
           ref={inputRef}

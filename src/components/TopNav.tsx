@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useFlavorText } from "@/hooks/useFlavorText";
-import { SYSTEM_NAMES } from "@/lib/flavor-texts";
+import { useSystemName } from "@/contexts/SystemNameContext";
 
 const NAV_LINKS = [
   { href: "/", label: "Dashboard" },
@@ -40,7 +39,7 @@ interface TopNavProps {
 export function TopNav({ onOpenSystemMenu, className = "" }: TopNavProps) {
   const pathname = usePathname();
   const [metrics, setMetrics] = useState<Metrics | null>(null);
-  const { text: sysName, glitching: sysGlitch } = useFlavorText(SYSTEM_NAMES);
+  const { name: sysName, glitching: sysGlitch } = useSystemName();
 
   useEffect(() => {
     if (typeof window === "undefined") return;

@@ -1,10 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { authenticate } from "@/app/login/actions";
 import { useDraggable } from "@/hooks/useDraggable";
 import { useDialogs } from "@/contexts/DialogContext";
+
+const PROTECTED = ["/system"];
 
 const BOOT_LINES = [
   { prefix: "[AUTH]", text: " INTERCEPT: route requires ACL ≥ 3", color: "text-yellow-400" },
@@ -20,6 +22,7 @@ interface Props {
 
 export function LoginDialog({ id, cascadeIndex, from }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
   const { close, focus, isTop, zIndexOf } = useDialogs();
 
   const offset = { x: cascadeIndex * 28, y: cascadeIndex * 22 };
@@ -58,6 +61,16 @@ export function LoginDialog({ id, cascadeIndex, from }: Props) {
     const t = setTimeout(() => setShakeForm(false), 600);
     return () => clearTimeout(t);
   }, [state]);
+
+  // Auto-close when user navigates away from login/protected pages
+  useEffect(() => {
+    const onLoginPage = pathname === "/login";
+    const onProtectedPage = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    if (!onLoginPage && !onProtectedPage) {
+      close(id);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // Escape — only when this dialog is topmost
   useEffect(() => {
