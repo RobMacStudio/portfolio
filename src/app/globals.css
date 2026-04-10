@@ -1,0 +1,398 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─── Design token → Tailwind utility mapping ─────────────────────────────── */
+@theme inline {
+  /* Fonts */
+  --font-sans:     var(--font-inter);
+  --font-body:     var(--font-inter);
+  --font-mono:     var(--font-fira-code);
+  --font-headline: var(--font-space-grotesk);
+  --font-label:    var(--font-space-grotesk);
+
+  /* Standard shadcn tokens */
+  --color-background:           var(--background);
+  --color-foreground:           var(--foreground);
+  --color-card:                 var(--card);
+  --color-card-foreground:      var(--card-foreground);
+  --color-popover:              var(--popover);
+  --color-popover-foreground:   var(--popover-foreground);
+  --color-primary:              var(--primary);
+  --color-primary-foreground:   var(--primary-foreground);
+  --color-secondary:            var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:                var(--muted);
+  --color-muted-foreground:     var(--muted-foreground);
+  --color-accent:               var(--accent);
+  --color-accent-foreground:    var(--accent-foreground);
+  --color-destructive:          var(--destructive);
+  --color-border:               var(--border);
+  --color-input:                var(--input);
+  --color-ring:                 var(--ring);
+  --color-sidebar-ring:               var(--sidebar-ring);
+  --color-sidebar-border:             var(--sidebar-border);
+  --color-sidebar-accent-foreground:  var(--sidebar-accent-foreground);
+  --color-sidebar-accent:             var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary:            var(--sidebar-primary);
+  --color-sidebar-foreground:         var(--sidebar-foreground);
+  --color-sidebar:                    var(--sidebar);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Border radius — sharp throughout, pill only */
+  --radius-sm:   0px;
+  --radius-md:   0px;
+  --radius-lg:   0px;
+  --radius-xl:   0px;
+  --radius-2xl:  0px;
+  --radius-3xl:  0px;
+  --radius-4xl:  0px;
+  --radius-full: 9999px;
+}
+
+/* ─── Cyberpunk design tokens (site is always dark) ───────────────────────── */
+:root {
+  --background: #131315;
+  --foreground: #e5e1e4;
+  --card: #201f21;
+  --card-foreground: #e5e1e4;
+  --popover: #1b1b1d;
+  --popover-foreground: #e5e1e4;
+  --primary: #00F3FF;
+  --primary-foreground: #002022;
+  --secondary: #FE00FE;
+  --secondary-foreground: #fff0ff;
+  --muted: #2a2a2c;
+  --muted-foreground: #b9cacb;
+  --accent: #353437;
+  --accent-foreground: #e3fdff;
+  --destructive: #ffb4ab;
+  --border: rgba(58, 73, 75, 0.4);
+  --input: rgba(58, 73, 75, 0.3);
+  --ring: #00dce6;
+  --radius: 0px;
+  --chart-1: #00F3FF;
+  --chart-2: #FE00FE;
+  --chart-3: #b26fff;
+  --chart-4: #00dce6;
+  --chart-5: #ffabf3;
+  --sidebar: #1b1b1d;
+  --sidebar-foreground: #e5e1e4;
+  --sidebar-primary: #00F3FF;
+  --sidebar-primary-foreground: #002022;
+  --sidebar-accent: rgba(0, 243, 255, 0.1);
+  --sidebar-accent-foreground: #00F3FF;
+  --sidebar-border: rgba(58, 73, 75, 0.2);
+  --sidebar-ring: #00dce6;
+}
+
+/* Preserve .dark for shadcn dark-variant selectors */
+.dark {
+  --background: #131315;
+  --foreground: #e5e1e4;
+  --card: #201f21;
+  --card-foreground: #e5e1e4;
+  --popover: #1b1b1d;
+  --popover-foreground: #e5e1e4;
+  --primary: #00F3FF;
+  --primary-foreground: #002022;
+  --secondary: #FE00FE;
+  --secondary-foreground: #fff0ff;
+  --muted: #2a2a2c;
+  --muted-foreground: #b9cacb;
+  --accent: #353437;
+  --accent-foreground: #e3fdff;
+  --destructive: #ffb4ab;
+  --border: rgba(58, 73, 75, 0.4);
+  --input: rgba(58, 73, 75, 0.3);
+  --ring: #00dce6;
+}
+
+/* ─── Base styles ─────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Minimal themed scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.2); }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 243, 255, 0.4); }
+}
+
+/* ─── Cyberpunk effect utilities ──────────────────────────────────────────── */
+
+.clipped-corner {
+  clip-path: polygon(0 0, 85% 0, 100% 15%, 100% 100%, 0 100%);
+}
+
+.scanline-overlay {
+  background: linear-gradient(rgba(185, 202, 203, 0.04) 50%, transparent 50%);
+  background-size: 100% 4px;
+  pointer-events: none;
+}
+
+.glitch-hover:hover {
+  animation: glitch 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+}
+
+@keyframes glitch {
+  0%   { transform: translate(0); }
+  20%  { transform: translate(-2px,  2px); }
+  40%  { transform: translate(-2px, -2px); }
+  60%  { transform: translate( 2px,  2px); }
+  80%  { transform: translate( 2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+.monitor-glow {
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.05);
+}
+
+.active-stream {
+  position: relative;
+  overflow: hidden;
+}
+.active-stream::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(0, 243, 255, 0.25);
+  animation: scanline-move 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scanline-move {
+  0%   { top: 0%; }
+  100% { top: 100%; }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-size: inherit;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+/* ─── Skeleton shimmer ────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(58, 73, 75, 0.25) 25%,
+    rgba(0, 243, 255, 0.06) 50%,
+    rgba(58, 73, 75, 0.25) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* ─── Boot sequence animations ───────────────────────────────────────────── */
+
+/* Dialog grows from a thin horizontal clip-path slit at the centre */
+@keyframes boot-expand {
+  0%   { clip-path: inset(50% 0 50% 0); filter: brightness(6) blur(3px); }
+  18%  { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(3) blur(1px); }
+  100% { clip-path: inset(0% 0 0% 0); filter: brightness(1) blur(0px); }
+}
+/* Dialog collapses back to slit then flies upward */
+@keyframes boot-collapse {
+  0%   { clip-path: inset(0% 0 0% 0); filter: brightness(1); transform: translateY(0); opacity: 1; }
+  55%  { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(5) blur(1px); transform: translateY(0); opacity: 1; }
+  100% { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(5) blur(3px); transform: translateY(-110vh); opacity: 0; }
+}
+/* Full-screen overlay fades out after dialog collapses */
+@keyframes boot-overlay-out {
+  from { opacity: 1; }
+  to   { opacity: 0; pointer-events: none; }
+}
+
+.boot-dialog-expand   { animation: boot-expand   0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.boot-dialog-collapse { animation: boot-collapse  0.7s cubic-bezier(0.55, 0, 1, 0.45) both; }
+.boot-overlay-out     { animation: boot-overlay-out 0.35s ease-in both; }
+
+/* ─── Nav entrance animations (play once on mount after boot) ─────────────── */
+@keyframes nav-top-in {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+@keyframes nav-left-in {
+  from { transform: translateX(-100%); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+@keyframes nav-bottom-in {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.nav-enter-top    { animation: nav-top-in    0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.nav-enter-left   { animation: nav-left-in   0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.nav-enter-bottom { animation: nav-bottom-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+.nav-enter-footer { animation: nav-bottom-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+
+/* ─── Page transition (driven by template.tsx remounting) ─────────────────── */
+/* IMPORTANT: only animate opacity. transform and filter both create a CSS containing
+   block which breaks position:sticky on any descendant header. */
+@keyframes page-enter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.page-enter {
+  animation: page-enter 0.15s ease both;
+  height: 100%;
+}
+
+/* ─── Sticky page headers ─────────────────────────────────────────────────── */
+main header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: #131315;
+  /* Bleed to the page edges to cover scrolling content underneath */
+  margin-left: -1.5rem;
+  margin-right: -1.5rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  margin-top: -1.5rem;
+  /* Faint separator line when content scrolls under */
+  box-shadow: 0 1px 0 rgba(0, 243, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Flavor text glitch animation ────────────────────────────────────────── */
+@keyframes text-glitch {
+  0%   { opacity: 1;    clip-path: inset(0 0 95% 0); transform: translateX(-3px); color: #FE00FE; }
+  10%  { clip-path: inset(30% 0 55% 0); transform: translateX(3px);  color: #00F3FF; }
+  20%  { clip-path: inset(60% 0 20% 0); transform: translateX(-2px); color: #FE00FE; }
+  30%  { clip-path: inset(10% 0 75% 0); transform: translateX(4px);  color: #00F3FF; }
+  40%  { clip-path: inset(45% 0 40% 0); transform: translateX(-3px); color: #FE00FE; }
+  50%  { clip-path: inset(0 0 0 0);     transform: translateX(0);    color: inherit;  opacity: 0.4; }
+  60%  { clip-path: inset(70% 0 15% 0); transform: translateX(2px);  color: #00F3FF; opacity: 1; }
+  70%  { clip-path: inset(20% 0 65% 0); transform: translateX(-4px); color: #FE00FE; }
+  80%  { clip-path: inset(50% 0 35% 0); transform: translateX(3px);  color: #00F3FF; }
+  90%  { clip-path: inset(5% 0 80% 0);  transform: translateX(-2px); color: #FE00FE; }
+  100% { clip-path: inset(0 0 0 0);     transform: translateX(0);    color: inherit;  opacity: 1; }
+}
+
+.text-glitch-anim {
+  animation: text-glitch 0.35s steps(1) both;
+}
+
+/* ─── Avatar animations ───────────────────────────────────────────────────── */
+
+/* Scan line sweeps top→bottom */
+@keyframes scan-line {
+  from { transform: translateY(0); }
+  to   { transform: translateY(60000%); }
+}
+.animate-scan-line {
+  animation: scan-line 0.9s linear forwards;
+}
+
+/* Idle pulse — faint border glow */
+@keyframes idle-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,243,255,0); }
+  50%       { box-shadow: 0 0 16px 4px rgba(0,243,255,0.35); }
+}
+.avatar-idle-pulse {
+  animation: idle-pulse 0.9s ease-in-out;
+}
+
+/* Glitch horizontal displacement */
+@keyframes avatar-glitch-anim {
+  0%   { clip-path: inset(0 0 95% 0); transform: translateX(-4px); }
+  15%  { clip-path: inset(30% 0 60% 0); transform: translateX(4px); }
+  30%  { clip-path: inset(55% 0 30% 0); transform: translateX(-3px); }
+  50%  { clip-path: inset(10% 0 80% 0); transform: translateX(5px); }
+  70%  { clip-path: inset(75% 0 10% 0); transform: translateX(-4px); }
+  85%  { clip-path: inset(40% 0 45% 0); transform: translateX(3px); }
+  100% { clip-path: inset(0 0 0 0);    transform: translateX(0); }
+}
+.avatar-glitch {
+  animation: avatar-glitch-anim 0.15s steps(1) infinite;
+}
+
+/* Red channel */
+.avatar-glitch-r {
+  background: rgba(254,0,254,0.15);
+  animation: avatar-glitch-anim 0.12s steps(1) infinite;
+}
+/* Blue channel */
+.avatar-glitch-b {
+  background: rgba(0,243,255,0.12);
+  animation: avatar-glitch-anim 0.18s steps(1) 0.04s infinite;
+}
+
+/* Enhance colour cycle */
+@keyframes enhance-overlay {
+  0%   { background: rgba(0,243,255,0.05);  }
+  25%  { background: rgba(254,0,254,0.08);  }
+  50%  { background: rgba(0,243,255,0.12);  }
+  75%  { background: rgba(254,0,254,0.05);  }
+  100% { background: rgba(0,243,255,0.02);  }
+}
+.avatar-enhance-overlay {
+  animation: enhance-overlay 1.8s linear forwards;
+}
+
+/* ─── Custom cyberpunk scrollbars ─────────────────────────────────────────── */
+
+/* Cyan — CLI terminal */
+.scrollbar-cyan {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 243, 255, 0.25) rgba(27, 27, 29, 0.6);
+}
+.scrollbar-cyan::-webkit-scrollbar        { width: 3px; }
+.scrollbar-cyan::-webkit-scrollbar-track  { background: rgba(27, 27, 29, 0.6); }
+.scrollbar-cyan::-webkit-scrollbar-thumb  {
+  background: rgba(0, 243, 255, 0.25);
+  border-radius: 0;
+}
+.scrollbar-cyan::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 243, 255, 0.55);
+  box-shadow: 0 0 4px rgba(0, 243, 255, 0.5);
+}
+
+/* Magenta — log stream */
+.scrollbar-magenta {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(254, 0, 254, 0.25) rgba(27, 27, 29, 0.6);
+}
+.scrollbar-magenta::-webkit-scrollbar        { width: 3px; }
+.scrollbar-magenta::-webkit-scrollbar-track  { background: rgba(27, 27, 29, 0.6); }
+.scrollbar-magenta::-webkit-scrollbar-thumb  {
+  background: rgba(254, 0, 254, 0.25);
+  border-radius: 0;
+}
+.scrollbar-magenta::-webkit-scrollbar-thumb:hover {
+  background: rgba(254, 0, 254, 0.55);
+  box-shadow: 0 0 4px rgba(254, 0, 254, 0.5);
+}
